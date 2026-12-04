@@ -2,12 +2,15 @@ import SmartLink from '@/components/SmartLink'
 import { siteConfig } from '@/lib/config'
 import CONFIG from '../config'
 import { IconArrowRight } from '@tabler/icons-react'
+import { useRef } from 'react'
+import { ArticleViews } from './ArticleViews'
 
 /**
  * BlogPostCard Component - Minimalist Light Industrial
  * Post card with clean design
  */
-export const BlogPostCard = ({ post, showSummary = true }) => {
+export const BlogPostCard = ({ post, showSummary = true, showArticleViews = false }) => {
+  const cardRef = useRef(null)
   const showPreview = siteConfig('ENDSPACE_POST_LIST_PREVIEW', true, CONFIG)
   const showCover = siteConfig('ENDSPACE_POST_LIST_COVER', true, CONFIG)
   const cover = post.pageCoverThumbnail === 'https://www.notion.so/images/page-cover/texturelabs_metal_212S.jpg'
@@ -16,7 +19,7 @@ export const BlogPostCard = ({ post, showSummary = true }) => {
 
   return (
     <SmartLink href={`/${post.slug}`}>
-      <article className={`endspace-frame group mb-6 flex flex-col overflow-hidden relative transition-all duration-300`}>
+      <article ref={cardRef} className={`endspace-frame group mb-6 flex flex-col overflow-hidden relative transition-all duration-300`}>
         
         {/* Cover Image - Top (Full Width) */}
         {showCover && cover && (
@@ -44,7 +47,7 @@ export const BlogPostCard = ({ post, showSummary = true }) => {
           <div className="relative z-10">
           
           {/* Top Meta */}
-          <div className="flex items-center gap-3 text-xs font-mono text-[var(--endspace-text-muted)] mb-3 group-hover:text-black/60 transition-colors">
+          <div className={`flex items-center gap-3 text-xs font-mono text-[var(--endspace-text-muted)] mb-3 group-hover:text-black/60 transition-colors${showArticleViews ? ' flex-wrap' : ''}`}>
              <span className="text-[var(--endspace-text-primary)] font-bold group-hover:text-black transition-colors">
                  {post.publishDay}
              </span>
@@ -52,6 +55,7 @@ export const BlogPostCard = ({ post, showSummary = true }) => {
              {post.category && (
                 <span className="tracking-wider">{post.category.toUpperCase()}</span>
              )}
+             {showArticleViews && post.type === 'Post' && <ArticleViews post={post} cardRef={cardRef} />}
           </div>
 
           {/* Title */}

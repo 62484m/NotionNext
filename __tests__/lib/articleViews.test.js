@@ -1,10 +1,12 @@
 import { act, render, screen } from '@testing-library/react'
 import {
   getArticleCounter,
+  getArticleViews,
   mergeArticleViews,
   publishArticleViews,
   readPageViews
 } from '@/lib/plugins/articleViews'
+import { fetchArticleViews } from '@/lib/plugins/busuanzi'
 import { PostMeta } from '@/themes/endspace/components/PostMeta'
 
 const host = 'https://shengbeiwang.org'
@@ -48,4 +50,37 @@ test('the header inserts the count after the word count only when data arrives',
   expect(wordCount.parentElement.nextElementSibling).toContainElement(count)
   rerender(<PostMeta post={{ ...post, id: '3c9e9d8a-dbf7-80cd-90d8-fac909b15341' }} />)
   expect(screen.queryByText(/浏览/)).not.toBeInTheDocument()
+})
+
+test('a homepage card reads the same counters without counting an article visit', async () => {
+  const listedPost = {
+    ...post,
+    id: '42be9d8a-dbf7-816b-8c86-fcba24afa5a2',
+    slug: 'article/muni-aiji-yaohou-pro-review'
+  }
+  const currentUrl = `${host}/article/${listedPost.id}`
+  const historicalUrl = `${host}/${listedPost.slug}`
+  const originalFetch = window.fetch
+  window.fetch = jest.fn(async endpoint => ({
+    ok: true,
+    json: async () => ({
+      data: { page_pv: new URL(endpoint).searchParams.get('url') === currentUrl ? 3 : 10 }
+    })
+  }))
+  try {
+    const pending = fetchArticleViews(listedPost, new URL(host))
+    expect(fetchArticleViews(listedPost, new URL(host))).toBe(pending)
+    await pending
+    expect(window.fetch.mock.calls.map(([url, options]) => [
+      new URL(url).searchParams.get('url'), options.method
+    ])).toEqual([[currentUrl, 'GET'], [historicalUrl, 'GET']])
+    expect(getArticleViews(listedPost.id)).toBe(13)
+
+    window.fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ data: { site_pv: 50 } }) })
+    const missingPost = { ...post, id: '3c9e9d8a-dbf7-80cd-90d8-fac909b15341' }
+    await fetchArticleViews(missingPost, new URL(host))
+    expect(getArticleViews(missingPost.id)).toBeNull()
+  } finally {
+    window.fetch = originalFetch
+  }
 })

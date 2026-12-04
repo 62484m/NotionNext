@@ -194,7 +194,10 @@ const LayoutIndex = (props) => {
           </a>
         </div>
       )}
-      <LayoutPostList {...props} />
+      <LayoutPostList
+        {...props}
+        showArticleViews={siteConfig('ANALYTICS_BUSUANZI_ENABLE', false, NOTION_CONFIG)}
+      />
     </>
   )
 }

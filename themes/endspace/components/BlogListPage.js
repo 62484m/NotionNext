@@ -6,7 +6,7 @@ import PaginationNumber from './PaginationNumber'
 /**
  * BlogListPage Component - Paginated List
  */
-export const BlogListPage = ({ posts = [], page = 1, postCount }) => {
+export const BlogListPage = ({ posts = [], page = 1, postCount, showArticleViews }) => {
   const { NOTION_CONFIG } = useGlobal()
   const POSTS_PER_PAGE = siteConfig('POSTS_PER_PAGE', 12, NOTION_CONFIG)
   const totalPage = Math.ceil(postCount / POSTS_PER_PAGE)
@@ -15,7 +15,7 @@ export const BlogListPage = ({ posts = [], page = 1, postCount }) => {
     <div className="w-full">
       <div id="posts-wrapper">
         {posts?.map((post) => (
-          <BlogPostCard key={post.id} post={post} showSummary={true} />
+          <BlogPostCard key={post.id} post={post} showSummary={true} showArticleViews={showArticleViews} />
         ))}
       </div>
 

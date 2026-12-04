@@ -1,26 +1,6 @@
 // import { siteConfig } from '@/lib/config'
-import { IconClock, IconRefresh, IconFolder, IconFileText, IconEye } from '@tabler/icons-react'
-import { useSyncExternalStore } from 'react'
-import { getArticleViews, subscribeArticleViews } from '@/lib/plugins/articleViews'
-
-const noServerCount = () => null
-
-function ArticleViews({ post }) {
-  const views = useSyncExternalStore(
-    subscribeArticleViews,
-    () => getArticleViews(post.id),
-    noServerCount
-  )
-
-  if (views == null) return null
-
-  return (
-    <div className="flex items-center gap-2 whitespace-nowrap" data-article-views={views}>
-      <IconEye size={14} stroke={1.5} className="text-[var(--endspace-text-muted)]" aria-hidden="true" />
-      <span>浏览 {views.toLocaleString('zh-CN')} 次</span>
-    </div>
-  )
-}
+import { IconClock, IconRefresh, IconFolder, IconFileText } from '@tabler/icons-react'
+import { ArticleViews } from './ArticleViews'
 
 /**
  * PostMeta Component - Minimalist Light Industrial
