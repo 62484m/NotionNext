@@ -3,10 +3,12 @@ export const ARTICLE_IMAGE_LINK = '#notion-article .notion-block-e1ed698b70b641a
 export const COUPON_GIF = '/images/sbw-roundup-coupon.gif'
 const ROUNDUP_HEADING = '.notion-block-3c9e9d8adbf780b6bdccd89af461c500'
 const MIN_ARTICLE_LENGTH = 1500
+const BOTTOM_ONLY_ARTICLES = new Set(['/article/muni-aiji-yaohou-pro-review'])
 
 function findInlineAnchor(article, firstLink) {
-  if (window.location.pathname === ROUNDUP_PATH) return article.querySelector(ROUNDUP_HEADING)
-  if (!window.location.pathname.startsWith('/article/') || window.location.pathname === '/article/youhui') return null
+  const { pathname } = window.location
+  if (pathname === ROUNDUP_PATH) return article.querySelector(ROUNDUP_HEADING)
+  if (!pathname.startsWith('/article/') || pathname === '/article/youhui' || BOTTOM_ONLY_ARTICLES.has(pathname)) return null
 
   const page = article.querySelector('.notion-page')
   const blocks = Array.from(page?.children || [])
