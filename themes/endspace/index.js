@@ -27,6 +27,9 @@ import TitleBar from './components/TitleBar'
 import LoadingCover from './components/LoadingCover'
 import MobileNav from './components/MobileNav'
 import ArticleAdjacent from './components/ArticleAdjacent'
+import ArticleSidebarAds from './components/ArticleSidebarAds'
+import sidebarAdStyles from './components/ArticleSidebarAds.module.css'
+import { readSidebarSections } from './components/sidebarSections'
 import FloatingControls from './components/FloatingControls'
 import useViewportScale from './components/useViewportScale'
 import replaceEndspaceSearchResult from './components/searchHighlight'
@@ -44,6 +47,11 @@ const LayoutBase = (props) => {
   const { children, post } = props
   const { onLoading, fullWidth, locale } = useGlobal()
   const toc = post?.toc
+  const isArticle = post?.type === 'Post' || post?.slug?.startsWith('article/')
+  const sidebarSections = isArticle && !fullWidth && !props.lock
+    ? readSidebarSections(props.NOTION_CONFIG?.ENDSPACE_SIDEBAR_ADS, post.slug)
+    : []
+  const showSidebarAds = sidebarSections.length > 0
 
   // Article detail page vertical layout
   const LAYOUT_VERTICAL =
@@ -110,7 +118,7 @@ const LayoutBase = (props) => {
         <div id="container-inner" className="w-full relative z-10 flex-grow">
           <div
             id="container-wrapper"
-            className="relative mx-auto justify-center md:flex py-8 px-4 md:px-8 lg:px-12 max-w-screen-xl xl:max-w-screen-2xl items-start"
+            className={`relative mx-auto justify-center md:flex py-8 px-4 md:px-8 lg:px-12 max-w-screen-xl xl:max-w-screen-2xl items-start ${showSidebarAds ? sidebarAdStyles.contentWithSidebar : ''}`}
           >
             {/* Main content - Centered */}
             <div
@@ -136,10 +144,9 @@ const LayoutBase = (props) => {
               </Transition>
             </div>
             
-            {/* Spacer for structure consistency */}
-            {!fullWidth && (
-               <div />
-            )}
+            {showSidebarAds
+              ? <ArticleSidebarAds sections={sidebarSections} />
+              : !fullWidth && <div />}
           </div>
         </div>
 
