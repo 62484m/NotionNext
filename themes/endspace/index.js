@@ -121,7 +121,7 @@ const LayoutBase = (props) => {
         <div id="container-inner" className="w-full relative z-10 flex-grow">
           <div
             id="container-wrapper"
-            className={`relative mx-auto justify-center md:flex py-8 px-4 md:px-8 lg:px-12 max-w-screen-xl xl:max-w-screen-2xl items-start ${showArticleSidebar ? sidebarAdStyles.contentWithSidebar : ''} ${articleQQGroupLink ? sidebarAdStyles.contentWithCommunity : ''}`}
+            className={`relative mx-auto justify-center md:flex py-8 px-4 md:px-8 lg:px-12 max-w-screen-xl xl:max-w-screen-2xl items-start ${showArticleSidebar ? sidebarAdStyles.contentWithSidebar : ''}`}
           >
             {/* Main content - Centered */}
             <div
