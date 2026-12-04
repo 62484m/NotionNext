@@ -74,13 +74,13 @@ export const PostMeta = ({ post }) => {
                 </div>
             )}
 
-            {/* Reading Time / Count */}
-            <div className="flex items-center gap-2">
-                <IconFileText size={14} stroke={1.5} className="text-[var(--endspace-text-muted)]" />
-                <span>{post.wordCount || '-'} CHARS</span>
+            <div className="flex items-center gap-4 sm:gap-8">
+                <div className="flex items-center gap-2 whitespace-nowrap">
+                    <IconFileText size={14} stroke={1.5} className="text-[var(--endspace-text-muted)]" />
+                    <span>{post.wordCount || '-'} CHARS</span>
+                </div>
+                {post.type === 'Post' && <ArticleViews post={post} />}
             </div>
-
-            {post.type === 'Post' && <ArticleViews post={post} />}
 
             {/* Tags - Minimalist Pills */}
             {post.tags && post.tags.length > 0 && (
