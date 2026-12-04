@@ -1,11 +1,12 @@
 import React from 'react'
 import styles from './ArticleSidebarAds.module.css'
+import QQGroupLink from './QQGroupLink'
 
-export default function ArticleSidebarAds({ sections }) {
+export default function ArticleSidebarAds({ sections, qqGroupLink }) {
   return (
-    <aside className={styles.sidebar} aria-label='文章侧栏'>
+    <aside className={`${styles.sidebar} ${qqGroupLink ? styles.communitySidebar : ''}`} aria-label='文章侧栏'>
       {sections.map(({ title, type, items }, index) => (
-        <section key={`${index}-${title}`} className={styles.card} aria-labelledby={`article-sidebar-${index}`}>
+        <section key={`${index}-${title}`} className={`${styles.card} ${styles.wideSection}`} aria-labelledby={`article-sidebar-${index}`}>
           <h2 id={`article-sidebar-${index}`} className={styles.title}>{title}</h2>
           {type === 'links'
             ? items.map((item, itemIndex) => (
@@ -36,6 +37,11 @@ export default function ArticleSidebarAds({ sections }) {
             ))}
         </section>
       ))}
+      <QQGroupLink
+        url={qqGroupLink}
+        placement='desktop'
+        className={`${styles.card} ${styles.communityLink}`}
+      />
     </aside>
   )
 }

@@ -30,6 +30,7 @@ import ArticleAdjacent from './components/ArticleAdjacent'
 import ArticleSidebarAds from './components/ArticleSidebarAds'
 import sidebarAdStyles from './components/ArticleSidebarAds.module.css'
 import { readSidebarSections } from './components/sidebarSections'
+import { readQQGroupLink } from './components/QQGroupLink'
 import FloatingControls from './components/FloatingControls'
 import useViewportScale from './components/useViewportScale'
 import replaceEndspaceSearchResult from './components/searchHighlight'
@@ -51,7 +52,9 @@ const LayoutBase = (props) => {
   const sidebarSections = isArticle && !fullWidth && !props.lock
     ? readSidebarSections(props.NOTION_CONFIG?.ENDSPACE_SIDEBAR_ADS, post.slug)
     : []
-  const showSidebarAds = sidebarSections.length > 0
+  const qqGroupLink = readQQGroupLink(props.NOTION_CONFIG?.ENDSPACE_QQ_GROUP_LINK)
+  const articleQQGroupLink = isArticle ? qqGroupLink : null
+  const showArticleSidebar = sidebarSections.length > 0 || Boolean(articleQQGroupLink)
 
   // Article detail page vertical layout
   const LAYOUT_VERTICAL =
@@ -106,8 +109,8 @@ const LayoutBase = (props) => {
       {/* Left vertical navigation (desktop) */}
       <SideNav {...props} />
 
-      {/* Mobile bottom navigation */}
-      <MobileNav {...props} />
+      {/* Mobile navigation */}
+      <MobileNav {...props} qqGroupLink={qqGroupLink} />
 
       {/* Main content area - using flex layout for sticky footer */}
       <div className="md:ml-[5rem] flex flex-col min-h-screen">
@@ -118,7 +121,7 @@ const LayoutBase = (props) => {
         <div id="container-inner" className="w-full relative z-10 flex-grow">
           <div
             id="container-wrapper"
-            className={`relative mx-auto justify-center md:flex py-8 px-4 md:px-8 lg:px-12 max-w-screen-xl xl:max-w-screen-2xl items-start ${showSidebarAds ? sidebarAdStyles.contentWithSidebar : ''}`}
+            className={`relative mx-auto justify-center md:flex py-8 px-4 md:px-8 lg:px-12 max-w-screen-xl xl:max-w-screen-2xl items-start ${showArticleSidebar ? sidebarAdStyles.contentWithSidebar : ''} ${articleQQGroupLink ? sidebarAdStyles.contentWithCommunity : ''}`}
           >
             {/* Main content - Centered */}
             <div
@@ -144,8 +147,8 @@ const LayoutBase = (props) => {
               </Transition>
             </div>
             
-            {showSidebarAds
-              ? <ArticleSidebarAds sections={sidebarSections} />
+            {showArticleSidebar
+              ? <ArticleSidebarAds sections={sidebarSections} qqGroupLink={articleQQGroupLink} />
               : !fullWidth && <div />}
           </div>
         </div>
