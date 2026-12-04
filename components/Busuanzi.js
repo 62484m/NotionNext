@@ -2,25 +2,23 @@ import busuanzi from '@/lib/plugins/busuanzi'
 import { useRouter } from 'next/router'
 import { useGlobal } from '@/lib/global'
 // import { useRouter } from 'next/router'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { getArticleCounter } from '@/lib/plugins/articleViews'
 
-let path = ''
-
-export default function Busuanzi () {
+export default function Busuanzi ({ post }) {
   const { theme } = useGlobal()
   const router = useRouter()
-  router.events.on('routeChangeComplete', (url, option) => {
-    if (url !== path) {
-      path = url
-      busuanzi.fetch()
-    }
-  })
+  const lastVisit = useRef()
 
-  // 更换主题时更新
   useEffect(() => {
-    if (theme) {
-      busuanzi.fetch()
-    }
-  }, [theme])
+    if (!theme || !router.isReady) return
+    const url = new URL(window.location.href)
+    const article = getArticleCounter(post, url)
+    const visit = article?.url || url.pathname + url.search
+    if (visit === lastVisit.current) return
+    lastVisit.current = visit
+    busuanzi.fetch(article, url.href)
+  }, [theme, router.isReady, router.asPath, post])
+
   return null
 }
