@@ -16,11 +16,11 @@ export const BlogListArchive = ({ archiveTitle, archivePosts }) => {
           {archiveTitle}
         </h2>
         <span className="text-xs text-[var(--endspace-text-secondary)] mb-2 tech-text z-10">
-          {'// '}{archivePosts[archiveTitle]?.length}_ENTRIES_FOUND
+          共 {archivePosts[archiveTitle]?.length || 0} 篇
         </span>
         <div className="flex-1" />
         <div className="text-xs text-black mb-2 tech-text">
-          STATUS: ARCHIVED
+          已归档
         </div>
       </div>
 
@@ -63,8 +63,8 @@ export const BlogListArchive = ({ archiveTitle, archivePosts }) => {
                 </div>
 
                 {/* Arrow Action */}
-                <div className="hidden md:block text-[var(--endspace-text-muted)] group-hover:text-black transition-transform group-hover:translate-x-1 font-mono text-xs">
-                  &gt;&gt; LOG_ACCESS
+                <div className="hidden md:block text-[var(--endspace-text-muted)] group-hover:text-black transition-transform group-hover:translate-x-1 text-xs">
+                  查看文章 →
                 </div>
               </div>
             </SmartLink>

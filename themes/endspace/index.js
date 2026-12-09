@@ -355,20 +355,20 @@ const Layout404 = (props) => {
                404
              </div>
           </div>
-          <div className="text-2xl font-bold text-[var(--endspace-text-primary)] mb-2">PAGE_NOT_FOUND</div>
-          <div className="text-[var(--endspace-text-muted)] text-sm font-mono">
-            The requested resource could not be located
+          <h1 className="text-2xl font-bold text-[var(--endspace-text-primary)] mb-2">页面未找到</h1>
+          <div className="text-[var(--endspace-text-muted)] text-sm">
+            你访问的页面可能已移动或不存在
           </div>
         </div>
 
         <div className="flex items-center justify-center gap-1 text-cyan-400 mb-8">
           <IconLoader2 size={16} stroke={1.5} className="animate-spin" />
-          <span className="tech-text text-sm">Redirecting to home...</span>
+          <span className="tech-text text-sm">3 秒后自动返回首页...</span>
         </div>
 
         <SmartLink href="/">
           <button className="endspace-button-primary px-8 py-3">
-            <span className="tech-text">RETURN_HOME</span>
+            <span className="tech-text">返回首页</span>
           </button>
         </SmartLink>
 
@@ -376,12 +376,12 @@ const Layout404 = (props) => {
         <div className="mt-8 pt-8 border-t border-gray-800 flex items-center justify-center gap-4 text-xs text-gray-600 tech-text">
           <div className="flex items-center gap-1">
             <div className="w-2 h-2 bg-red-500 rounded-full" />
-            <span>ERROR</span>
+            <span>状态异常</span>
           </div>
           <span>|</span>
-          <div>CODE: 404</div>
+          <div>错误码：404</div>
           <span>|</span>
-          <div>STATUS: NOT_FOUND</div>
+          <div>页面不存在</div>
         </div>
       </div>
     </div>
@@ -494,9 +494,9 @@ const LayoutArchive = (props) => {
 
         <section className="archive-section">
           <div className="flex items-end gap-3 mb-8 pb-2 border-b border-[var(--endspace-border-base)] relative tech-text tracking-wider">
-            <span className="endspace-archive-heading-title text-5xl font-black z-10 relative">CATEGORIES</span>
+            <span className="endspace-archive-heading-title text-4xl font-black z-10 relative">全部分类</span>
             <span className="endspace-section-meta">
-              {'// '}{categoryOptions.length}_CATEGORY_NODES
+              共 {categoryOptions.length} 个分类
             </span>
             <div className="flex-1" />
           </div>
@@ -522,9 +522,9 @@ const LayoutArchive = (props) => {
 
         <section className="archive-section">
           <div className="flex items-end gap-3 mb-8 pb-2 border-b border-[var(--endspace-border-base)] relative tech-text tracking-wider">
-            <span className="endspace-archive-heading-title text-5xl font-black z-10 relative">TAGS</span>
+            <span className="endspace-archive-heading-title text-4xl font-black z-10 relative">全部标签</span>
             <span className="endspace-section-meta">
-              {'// '}{tagOptions.length}_TAG_MARKERS
+              共 {tagOptions.length} 个标签
             </span>
             <div className="flex-1" />
           </div>
@@ -575,9 +575,9 @@ const LayoutCategoryIndex = (props) => {
     <>
       <Style />
       <div className="endspace-card p-8">
-        <h2 className="text-3xl font-black text-[var(--endspace-text-primary)] mb-8 uppercase tracking-wide">
-          ALL_CATEGORIES
-        </h2>
+        <h1 className="text-3xl font-black text-[var(--endspace-text-primary)] mb-8 tracking-wide">
+          全部分类
+        </h1>
         <div
           id="category-list"
           className="flex flex-wrap gap-3"
@@ -612,9 +612,9 @@ const LayoutTagIndex = (props) => {
     <>
       <Style />
       <div className="endspace-frame p-8">
-        <h2 className="text-3xl font-black text-[var(--endspace-text-primary)] mb-8 uppercase tracking-wide">
-          ALL_TAGS
-        </h2>
+        <h1 className="text-3xl font-black text-[var(--endspace-text-primary)] mb-8 tracking-wide">
+          全部标签
+        </h1>
         <div id="tags-list" className="flex flex-wrap gap-3">
           {tagOptions.map((tag) => (
             <SmartLink
