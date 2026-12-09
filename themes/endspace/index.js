@@ -197,6 +197,38 @@ const LayoutIndex = (props) => {
           </a>
         </div>
       )}
+      <section
+        id="endspace-home-guide"
+        aria-label="飞机杯测评与选购指南"
+        className="endspace-frame mb-6 p-5 md:p-6"
+      >
+        <h1 className="text-xl md:text-2xl font-black text-[var(--endspace-text-primary)] mb-2 leading-tight">
+          飞机杯测评与选购指南
+        </h1>
+        <p className="text-sm text-[var(--endspace-text-secondary)] mb-4 leading-relaxed">
+          有想看的型号，直接查测评。第一次买，可以先看推荐总榜和新手指南。
+        </p>
+        <nav aria-label="首页快捷入口" className="flex flex-wrap items-center gap-2.5">
+          <SmartLink
+            href="/search"
+            className="inline-flex items-center px-3.5 py-2 text-sm font-bold bg-[var(--endspace-text-primary)] text-white hover:opacity-90 transition-opacity"
+          >
+            按型号查测评
+          </SmartLink>
+          <SmartLink
+            href="/article/3c9e9d8a-dbf7-80cd-90d8-fac909b15341"
+            className="inline-flex items-center px-3.5 py-2 text-sm font-bold border border-[var(--endspace-border-base)] text-[var(--endspace-text-primary)] hover:bg-[var(--endspace-accent-yellow)] hover:border-black transition-colors"
+          >
+            看推荐总榜
+          </SmartLink>
+          <SmartLink
+            href="/article/3c9e9d8a-dbf7-80e6-8427-c362bbc31a40"
+            className="inline-flex items-center px-3.5 py-2 text-sm font-bold border border-[var(--endspace-border-base)] text-[var(--endspace-text-primary)] hover:bg-[var(--endspace-accent-yellow)] hover:border-black transition-colors"
+          >
+            看新手选购
+          </SmartLink>
+        </nav>
+      </section>
       <LayoutPostList
         {...props}
         showArticleViews={siteConfig('ANALYTICS_BUSUANZI_ENABLE', false, NOTION_CONFIG)}
