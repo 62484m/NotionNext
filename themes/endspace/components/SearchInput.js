@@ -3,6 +3,18 @@ import { useRouter } from 'next/router'
 import { IconX } from '@tabler/icons-react'
 import SmartLink from '@/components/SmartLink'
 
+const HOT_KEYWORDS = [
+  '狂飙巨星',
+  '雷系彼女',
+  '穿心朋克',
+  '可可狼姬',
+  '麻美',
+  'R20',
+  '维纳斯',
+  '清洗',
+  '润滑油'
+]
+
 /**
  * SearchInput Component - Refined Tech Interface
  * Search input component
@@ -35,11 +47,17 @@ export const SearchInput = ({ keyword = '', locale, compact = false, titleMeta =
     setSearchTerm(keyword || '')
   }, [keyword])
 
+  const submitKeyword = (value) => {
+    const trimmed = String(value || '').trim()
+    if (trimmed) {
+      setSearchTerm(trimmed)
+      router.push(`/search/${encodeURIComponent(trimmed)}`)
+    }
+  }
+
   const handleSearch = (e) => {
     e.preventDefault()
-    if (searchTerm.trim()) {
-      router.push(`/search/${encodeURIComponent(searchTerm)}`)
-    }
+    submitKeyword(searchTerm)
   }
 
   const handleClear = () => {
@@ -50,11 +68,19 @@ export const SearchInput = ({ keyword = '', locale, compact = false, titleMeta =
     <div className={`${compact ? '' : 'endspace-frame p-6'} transition-colors ${isFocused && !compact ? 'border-[var(--endspace-accent-yellow)]' : ''}`}>
       <form onSubmit={handleSearch} className="space-y-4">
         {/* Search Label */}
-        <div className="endspace-section-title flex items-center tech-text tracking-wider">
-          <span className="text-5xl font-black">SEARCH</span>
+        <div className="endspace-section-title flex flex-wrap items-baseline gap-3">
+          {compact ? (
+            <span className="text-3xl md:text-4xl font-black text-[var(--endspace-text-primary)] tracking-tight">
+              站内搜索
+            </span>
+          ) : (
+            <h1 className="text-2xl md:text-3xl font-black text-[var(--endspace-text-primary)] tracking-tight">
+              按型号 / 品牌查测评
+            </h1>
+          )}
           {titleMeta && (
             <span className="endspace-section-meta">
-              {'// '}{titleMeta}
+              {titleMeta}
             </span>
           )}
         </div>
@@ -67,8 +93,9 @@ export const SearchInput = ({ keyword = '', locale, compact = false, titleMeta =
             onChange={(e) => setSearchTerm(e.target.value)}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
-            placeholder={locale?.SEARCH?.ARTICLES || 'Input query...'}
-            className={`w-full px-4 py-3 bg-[var(--endspace-bg-secondary)] border border-[var(--endspace-border-base)] text-[var(--endspace-text-primary)] ${inputFocusClass} focus:outline-none transition-colors pr-24 tech-text text-sm placeholder-[var(--endspace-text-muted)]`}
+            placeholder="输入品牌、型号或问题，例如：狂飙巨星、雷系彼女、麻美、清洗"
+            aria-label="按型号、品牌或关键词搜索测评"
+            className={`w-full px-4 py-3 bg-[var(--endspace-bg-secondary)] border border-[var(--endspace-border-base)] text-[var(--endspace-text-primary)] ${inputFocusClass} focus:outline-none transition-colors pr-24 text-sm placeholder-[var(--endspace-text-muted)]`}
           />
 
           {isFocused && suggestions.length > 0 && (
@@ -89,7 +116,7 @@ export const SearchInput = ({ keyword = '', locale, compact = false, titleMeta =
                       <div className="mt-1 truncate text-[10px] text-[var(--endspace-text-muted)] group-hover/item:text-black">
                         {[post.category, ...(Array.isArray(post.tags) ? post.tags.slice(0, 3).map(tag => `#${tag}`) : [])]
                           .filter(Boolean)
-                          .join(' / ') || 'NO_METADATA'}
+                          .join(' / ') || '文章'}
                       </div>
                     </div>
                   </div>
@@ -103,6 +130,7 @@ export const SearchInput = ({ keyword = '', locale, compact = false, titleMeta =
             <button
               type="button"
               onClick={handleClear}
+              aria-label="清空搜索"
               className="absolute right-16 top-1/2 -translate-y-1/2 text-[var(--endspace-text-muted)] hover:text-red-500 transition-colors px-2"
             >
               <IconX size={14} stroke={1.5} />
@@ -112,20 +140,26 @@ export const SearchInput = ({ keyword = '', locale, compact = false, titleMeta =
           {/* Search Button (Enter) */}
           <button
             type="submit"
-            className="absolute right-1 top-1 bottom-1 px-3 bg-[var(--endspace-bg-tertiary)] text-black hover:bg-[#FBFB46] hover:text-black transition-colors font-bold text-xs border-l border-[var(--endspace-border-base)]"
+            aria-label="搜索"
+            className="absolute right-1 top-1 bottom-1 px-4 bg-[var(--endspace-bg-tertiary)] text-black hover:bg-[#FBFB46] hover:text-black transition-colors font-bold text-xs border-l border-[var(--endspace-border-base)]"
           >
-            GO
+            搜索
           </button>
         </div>
 
-        {/* Status Line */}
-        <div className="flex items-center justify-between text-[10px] text-[var(--endspace-text-muted)] font-mono">
-          <div>
-            SYSTEM_STATUS: <span className="text-green-500">ONLINE</span>
-          </div>
-          <div>
-             Index_v4.2.0
-          </div>
+        {/* Hot Keywords */}
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--endspace-text-muted)]">
+          <span className="font-medium text-[var(--endspace-text-secondary)]">热门搜索：</span>
+          {HOT_KEYWORDS.map((term) => (
+            <button
+              key={term}
+              type="button"
+              onClick={() => submitKeyword(term)}
+              className="px-2.5 py-1 border border-[var(--endspace-border-base)] text-[var(--endspace-text-primary)] hover:bg-[#FBFB46] hover:border-black hover:text-black transition-colors"
+            >
+              {term}
+            </button>
+          ))}
         </div>
       </form>
     </div>

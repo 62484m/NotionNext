@@ -420,11 +420,49 @@ const LayoutSearch = (props) => {
       </div>
       {/* Search results list - no pagination */}
       <div className="w-full">
-        <div id="posts-wrapper">
-          {posts?.map((post) => (
-            <BlogPostCard key={post.id} post={post} showSummary={true} />
-          ))}
-        </div>
+        {keyword && posts?.length === 0 ? (
+          <div className="endspace-frame p-6 text-sm text-[var(--endspace-text-secondary)] space-y-3">
+            <p className="font-bold text-[var(--endspace-text-primary)]">
+              没有找到和“{keyword}”直接匹配的测评
+            </p>
+            <p>
+              可以换一个简称再搜，或者先看看{' '}
+              <SmartLink href="/article/3c9e9d8a-dbf7-80cd-90d8-fac909b15341" className="underline font-bold text-[var(--endspace-text-primary)]">
+                推荐总榜
+              </SmartLink>
+              {' '}和{' '}
+              <SmartLink href="/article/3c9e9d8a-dbf7-80e6-8427-c362bbc31a40" className="underline font-bold text-[var(--endspace-text-primary)]">
+                2026新手选购指南
+              </SmartLink>
+              。
+            </p>
+          </div>
+        ) : (
+          <div id="posts-wrapper">
+            {posts?.map((post) => (
+              <BlogPostCard key={post.id} post={post} showSummary={true} />
+            ))}
+          </div>
+        )}
+        {!keyword && (
+          <div className="endspace-frame p-5 text-sm text-[var(--endspace-text-secondary)] flex flex-wrap items-center justify-between gap-3">
+            <span>还没想好查哪款？可以直接看站内核心推荐：</span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <SmartLink
+                href="/article/3c9e9d8a-dbf7-80cd-90d8-fac909b15341"
+                className="px-3 py-1.5 text-xs font-bold border border-[var(--endspace-border-base)] text-[var(--endspace-text-primary)] hover:bg-[#FBFB46] hover:border-black transition-colors"
+              >
+                看推荐总榜
+              </SmartLink>
+              <SmartLink
+                href="/article/3c9e9d8a-dbf7-80e6-8427-c362bbc31a40"
+                className="px-3 py-1.5 text-xs font-bold border border-[var(--endspace-border-base)] text-[var(--endspace-text-primary)] hover:bg-[#FBFB46] hover:border-black transition-colors"
+              >
+                看新手选购
+              </SmartLink>
+            </div>
+          </div>
+        )}
       </div>
     </>
   )
@@ -450,7 +488,7 @@ const LayoutArchive = (props) => {
           <SearchInput
             {...props}
             compact
-            titleMeta={`${totalPostCount}_ARTICLES_INDEXED`}
+            titleMeta={`共 ${totalPostCount} 篇文章`}
           />
         </section>
 
