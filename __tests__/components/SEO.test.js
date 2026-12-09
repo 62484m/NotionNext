@@ -1,5 +1,16 @@
 import { render } from '@testing-library/react'
-import SEO, { generateStructuredData } from '@/components/SEO'
+import { useRouter } from 'next/router'
+import SEO, { generateStructuredData, getBrandTitle } from '@/components/SEO'
+
+jest.mock('next/router', () => ({
+  useRouter: jest.fn(() => ({
+    route: '/',
+    pathname: '/',
+    query: {},
+    asPath: '/',
+    locale: 'zh-CN'
+  }))
+}))
 
 jest.mock('@/lib/config', () => ({
   siteConfig: jest.fn()
@@ -176,5 +187,62 @@ describe('font config defaults', () => {
     const fontConfig = require('@/conf/font.config')
 
     expect(fontConfig.FONT_URL).toBe(process.env.NEXT_PUBLIC_FONT_URL)
+  })
+})
+
+describe('SEO title suffix and homepage overrides', () => {
+  it('extracts concise brand name from slogan-suffixed site title', () => {
+    siteConfig.mockImplementation((key, defaultVal) => defaultVal)
+
+    expect(getBrandTitle({ title: '圣杯网 | 最全的飞机杯测评网站 ' })).toBe('圣杯网')
+    expect(getBrandTitle({ title: '圣杯网｜最全测评' })).toBe('圣杯网')
+    expect(getBrandTitle({ title: 'Example Blog' })).toBe('Example Blog')
+  })
+
+  it('uses short brand suffix for article pages and preserves HOME_SEO_TITLE on homepage', () => {
+    const notionConfig = {
+      HOME_SEO_TITLE: '飞机杯测评与选购指南｜圣杯网',
+      HOME_SEO_DESCRIPTION: '首页定制摘要'
+    }
+    siteConfig.mockImplementation((key, defaultVal, cfg) => {
+      if (cfg && Object.prototype.hasOwnProperty.call(cfg, key)) return cfg[key]
+      return Object.prototype.hasOwnProperty.call(baseSiteConfig, key)
+        ? baseSiteConfig[key]
+        : defaultVal
+    })
+
+    const siteInfo = {
+      title: '圣杯网 | 最全的飞机杯测评网站 ',
+      description: '默认描述',
+      icon: '/logo.png',
+      pageCover: '/cover.png',
+      link: 'https://shengbeiwang.org'
+    }
+
+    try {
+      useRouter.mockReturnValue({ route: '/', query: {}, locale: 'zh-CN' })
+      const home = render(<SEO siteInfo={siteInfo} NOTION_CONFIG={notionConfig} />)
+      expect(home.container.querySelector('title')?.textContent).toBe('飞机杯测评与选购指南｜圣杯网')
+      expect(home.container.querySelector('meta[name="description"]')?.getAttribute('content')).toBe('首页定制摘要')
+      home.unmount()
+
+      useRouter.mockReturnValue({ route: '/[prefix]/[slug]', query: {}, locale: 'zh-CN' })
+      const article = render(
+        <SEO
+          siteInfo={siteInfo}
+          NOTION_CONFIG={notionConfig}
+          post={{ title: '一篇讲清楚：如何正确使用飞机杯', summary: '文章摘要', slug: 'article/how-to-use', type: 'Post' }}
+        />
+      )
+      expect(article.container.querySelector('title')?.textContent).toBe('一篇讲清楚：如何正确使用飞机杯 | 圣杯网')
+      article.unmount()
+
+      useRouter.mockReturnValue({ route: '/category', query: {}, locale: 'zh-CN' })
+      const category = render(<SEO siteInfo={siteInfo} NOTION_CONFIG={notionConfig} />)
+      expect(category.container.querySelector('title')?.textContent).toBe('Category | 圣杯网')
+      category.unmount()
+    } finally {
+      useRouter.mockReturnValue({ route: '/', pathname: '/', query: {}, asPath: '/', locale: 'zh-CN' })
+    }
   })
 })

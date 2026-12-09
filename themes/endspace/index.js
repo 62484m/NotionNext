@@ -64,7 +64,7 @@ const LayoutBase = (props) => {
   const LAYOUT_SIDEBAR_REVERSE = siteConfig('LAYOUT_SIDEBAR_REVERSE', false)
 
   // Loading animation
-  const LOADING_COVER = siteConfig('ENDSPACE_LOADING_COVER', true, CONFIG)
+  const LOADING_COVER = siteConfig('ENDSPACE_LOADING_COVER', false, CONFIG)
 
   // Viewport scale - Endfield style (using hook default params: 1920x1080 landscape / 390x844 portrait)
   useViewportScale()

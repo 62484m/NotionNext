@@ -14,18 +14,6 @@ const LayoutLoading = () => (
   <div className='min-h-screen w-full bg-[#f6f6f1] dark:bg-black' />
 )
 
-// Register both Endspace article layouts before Next.js preloads them for SSR.
-const EndspaceBaseLayout = dynamic(
-  () => import('@/themes/endspace').then(theme => theme.LayoutBase)
-)
-const EndspaceArticleLayout = dynamic(
-  () => import('@/themes/endspace').then(theme => theme.LayoutSlug),
-  { loading: LayoutLoading }
-)
-
-const EmptyBaseLayout = ({ children }) => <>{children}</>
-const EmptyPageLayout = () => null
-
 const IndexLayoutLoading = () => (
   <div className='pt-10 md:pt-18 w-full bg-[#f6f6f1] dark:bg-black'>
     <div className='mx-auto w-full max-w-screen-3xl px-4 py-10 lg:px-0'>
@@ -72,6 +60,48 @@ const IndexLayoutLoading = () => (
     </div>
   </div>
 )
+
+// Register all Endspace layouts at module top level so Next.js preloads them for cold-start SSR.
+const EndspaceBaseLayout = dynamic(
+  () => import('@/themes/endspace').then(theme => theme.LayoutBase)
+)
+const EndspaceLayouts = {
+  LayoutIndex: dynamic(
+    () => import('@/themes/endspace').then(theme => theme.LayoutIndex),
+    { loading: IndexLayoutLoading }
+  ),
+  LayoutPostList: dynamic(
+    () => import('@/themes/endspace').then(theme => theme.LayoutPostList),
+    { loading: LayoutLoading }
+  ),
+  LayoutSlug: dynamic(
+    () => import('@/themes/endspace').then(theme => theme.LayoutSlug),
+    { loading: LayoutLoading }
+  ),
+  LayoutArchive: dynamic(
+    () => import('@/themes/endspace').then(theme => theme.LayoutArchive),
+    { loading: LayoutLoading }
+  ),
+  LayoutCategoryIndex: dynamic(
+    () => import('@/themes/endspace').then(theme => theme.LayoutCategoryIndex),
+    { loading: LayoutLoading }
+  ),
+  LayoutTagIndex: dynamic(
+    () => import('@/themes/endspace').then(theme => theme.LayoutTagIndex),
+    { loading: LayoutLoading }
+  ),
+  LayoutSearch: dynamic(
+    () => import('@/themes/endspace').then(theme => theme.LayoutSearch),
+    { loading: LayoutLoading }
+  ),
+  Layout404: dynamic(
+    () => import('@/themes/endspace').then(theme => theme.Layout404),
+    { loading: LayoutLoading }
+  )
+}
+
+const EmptyBaseLayout = ({ children }) => <>{children}</>
+const EmptyPageLayout = () => null
 
 const getLayoutLoading = layoutName => {
   if (layoutName === 'LayoutIndex') {
@@ -235,8 +265,8 @@ export const useLayoutByTheme = ({ layoutName, theme }) => {
   const themeQuery = getCurrentTheme(router, theme)
   scheduleFixThemeDOM(themeQuery === BLOG.THEME ? 80 : 240)
 
-  if (themeQuery === 'endspace' && layoutName === 'LayoutSlug') {
-    return EndspaceArticleLayout
+  if (themeQuery === 'endspace' && EndspaceLayouts[layoutName]) {
+    return EndspaceLayouts[layoutName]
   }
 
   const cacheKey = `${themeQuery}:${layoutName}`
