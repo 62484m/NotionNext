@@ -32,6 +32,7 @@ import sidebarAdStyles from './components/ArticleSidebarAds.module.css'
 import { readSidebarSections } from './components/sidebarSections'
 import { readQQGroupLink } from './components/QQGroupLink'
 import FloatingControls from './components/FloatingControls'
+import V2RedirectBanner from './components/V2RedirectBanner'
 import useViewportScale from './components/useViewportScale'
 import replaceEndspaceSearchResult from './components/searchHighlight'
 import CONFIG from './config'
@@ -116,6 +117,9 @@ const LayoutBase = (props) => {
       <div className="md:ml-[5rem] flex flex-col min-h-screen">
         {/* Title bar */}
         {!fullWidth && <TitleBar {...props} />}
+
+        {/* Soft referral banner to 2.0 community on shengbeiwang.com */}
+        <V2RedirectBanner />
 
         {/* Content container - flex-grow to fill remaining space */}
         <div id="container-inner" className="w-full relative z-10 flex-grow">
