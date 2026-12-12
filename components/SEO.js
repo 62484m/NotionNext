@@ -418,7 +418,8 @@ const getSEOMeta = (props, router, locale) => {
     case '/archive':
       return {
         title: `${locale.NAV.ARCHIVE} | ${brandTitle}`,
-        description: `${siteInfo?.description}`,
+        description:
+          '按发布时间归档圣杯网全部飞机杯实测文章、臀模对比、润滑油评测与新手选购指南，方便快速回溯各品牌型号测评与更新记录。',
         image: `${siteInfo?.pageCover}`,
         slug: 'archive',
         type: 'website'
@@ -459,7 +460,8 @@ const getSEOMeta = (props, router, locale) => {
     case '/search':
       return {
         title: `${keyword || ''}${keyword ? ' | ' : ''}${locale.NAV.SEARCH} | ${brandTitle}`,
-        description: `${siteInfo?.description}`,
+        description:
+          '在圣杯网按品牌、型号、预算或通道特点站内搜索飞机杯实测文章、推荐总榜与新手保养教程，快速定位你关心的款式真实体验。',
         image: `${siteInfo?.pageCover}`,
         slug: 'search',
         type: 'website'
@@ -481,7 +483,8 @@ const getSEOMeta = (props, router, locale) => {
     case '/tag':
       return {
         title: `${locale.COMMON.TAGS} | ${brandTitle}`,
-        description: `${siteInfo?.description}`,
+        description:
+          '按品牌名称、软硬刺激度、手持或臀模形态等标签筛选圣杯网全部飞机杯测评与对比文章，一站式横向对比同类款式优缺点。',
         image: `${siteInfo?.pageCover}`,
         slug: 'tag',
         type: 'website'
@@ -489,7 +492,8 @@ const getSEOMeta = (props, router, locale) => {
     case '/category':
       return {
         title: `${locale.COMMON.CATEGORY} | ${brandTitle}`,
-        description: `${siteInfo?.description}`,
+        description:
+          '按手持杯、臀模、品牌测评、选购攻略与使用保养等栏目分类浏览圣杯网内容，帮助你按需求快速找到对应型号的真实实测与避坑参考。',
         image: `${siteInfo?.pageCover}`,
         slug: 'category',
         type: 'website'
