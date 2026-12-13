@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/router'
 import { IconX } from '@tabler/icons-react'
 import SmartLink from '@/components/SmartLink'
+import { trackSiteSearch } from '@/lib/searchTracking'
 
 const HOT_KEYWORDS = [
   '狂飙巨星',
@@ -23,6 +24,7 @@ export const SearchInput = ({ keyword = '', locale, compact = false, titleMeta =
   const router = useRouter()
   const [searchTerm, setSearchTerm] = useState(keyword || '')
   const [isFocused, setIsFocused] = useState(false)
+  const isComposingRef = useRef(false)
   const inputFocusClass = compact
     ? 'focus:bg-[var(--endspace-bg-secondary)] focus:text-[var(--endspace-text-primary)] focus:border-[var(--endspace-border-base)]'
     : 'focus:bg-black focus:text-[#FBFB46] focus:border-[var(--endspace-accent-yellow)]'
@@ -46,6 +48,23 @@ export const SearchInput = ({ keyword = '', locale, compact = false, titleMeta =
   useEffect(() => {
     setSearchTerm(keyword || '')
   }, [keyword])
+
+  // 当用户在搜索框停顿且下拉联想无匹配时（未按回车直接离开），防抖 1500ms 记录缺口选题词
+  useEffect(() => {
+    if (isComposingRef.current) return
+    const trimmed = searchTerm.trim()
+    const currentKeyword = String(keyword || '').trim()
+    if (trimmed.length < 2 || suggestions.length > 0 || trimmed === currentKeyword) return
+    const timer = setTimeout(() => {
+      if (isComposingRef.current) return
+      trackSiteSearch({
+        keyword: trimmed,
+        resultCount: 0,
+        surface: 'org_suggest'
+      })
+    }, 1500)
+    return () => clearTimeout(timer)
+  }, [searchTerm, suggestions.length, keyword])
 
   const submitKeyword = (value) => {
     const trimmed = String(value || '').trim()
@@ -91,6 +110,8 @@ export const SearchInput = ({ keyword = '', locale, compact = false, titleMeta =
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
+            onCompositionStart={() => { isComposingRef.current = true }}
+            onCompositionEnd={() => { isComposingRef.current = false }}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
             placeholder="输入品牌、型号或问题，例如：狂飙巨星、雷系彼女、麻美、清洗"
@@ -104,7 +125,17 @@ export const SearchInput = ({ keyword = '', locale, compact = false, titleMeta =
               onMouseDown={event => event.preventDefault()}
             >
               {suggestions.map((post, index) => (
-                <SmartLink key={post.id || post.slug} href={`/${post.slug}`}>
+                <SmartLink
+                  key={post.id || post.slug}
+                  href={`/${post.slug}`}
+                  onClick={() => {
+                    trackSiteSearch({
+                      keyword: searchTerm,
+                      resultCount: suggestions.length,
+                      surface: 'org_suggest'
+                    })
+                  }}
+                >
                   <div className="group/item flex cursor-pointer items-start gap-3 border-b border-[var(--endspace-border-base)] px-3 py-2.5 last:border-b-0 hover:bg-[#FBFB46]">
                     <span className="mt-0.5 w-5 flex-shrink-0 text-[10px] font-mono text-[var(--endspace-text-muted)] group-hover/item:text-black">
                       {String(index + 1).padStart(2, '0')}

@@ -9,6 +9,7 @@ import SmartLink from '@/components/SmartLink'
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
 import { isBrowser } from '@/lib/utils'
+import { trackSiteSearch } from '@/lib/searchTracking'
 import { Transition } from '@headlessui/react'
 import Image from 'next/image'
 import { useRouter } from 'next/router'
@@ -398,7 +399,8 @@ const Layout404 = (props) => {
  * @returns
  */
 const LayoutSearch = (props) => {
-  const { keyword, posts = [] } = props
+  const { keyword, posts = [], postCount } = props
+  const router = useRouter()
 
   useEffect(() => {
     if (isBrowser) {
@@ -416,6 +418,26 @@ const LayoutSearch = (props) => {
       }
     }
   }, [keyword, posts])
+
+  useEffect(() => {
+    if (!isBrowser || router?.isFallback || !keyword) return
+    const totalResults = typeof postCount === 'number'
+      ? postCount
+      : (Array.isArray(posts) ? posts.length : 0)
+    let reported = false
+    const report = () => {
+      if (reported || document.visibilityState === 'hidden') return
+      reported = true
+      trackSiteSearch({
+        keyword,
+        resultCount: totalResults,
+        surface: 'org_search'
+      })
+    }
+    report()
+    document.addEventListener('visibilitychange', report)
+    return () => document.removeEventListener('visibilitychange', report)
+  }, [keyword, postCount, posts, router?.isFallback])
 
   return (
     <>
