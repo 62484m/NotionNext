@@ -47,37 +47,23 @@ describe('searchTracking (.org)', () => {
     }
   })
 
-  test('only enables remote reporting on live .org hosts or explicit endpoint', () => {
-    expect(shouldSendRemoteSearchLog('shengbeiwang.org', '')).toBe(true)
-    expect(shouldSendRemoteSearchLog('www.shengbeiwang.org', '')).toBe(true)
+  test('only enables remote reporting when an explicit endpoint is configured', () => {
+    expect(DEFAULT_SEARCH_LOG_ENDPOINT).toBe('')
+    expect(shouldSendRemoteSearchLog('shengbeiwang.org', '')).toBe(false)
+    expect(shouldSendRemoteSearchLog('www.shengbeiwang.org', '')).toBe(false)
     expect(shouldSendRemoteSearchLog('localhost', '')).toBe(false)
     expect(shouldSendRemoteSearchLog('deploy-preview-1--sbw.netlify.app', '')).toBe(false)
     expect(shouldSendRemoteSearchLog('localhost', 'http://localhost:3210/api/search-log')).toBe(true)
   })
 
-  test('sends remote CORS beacon + 51LA event and deduplicates repeated queries', () => {
+  test('does not send remote fetch by default, still tracks 51LA and deduplicates', () => {
     const ok1 = trackSiteSearch({
       keyword: '  新品未测评  ',
       resultCount: 0,
-      surface: 'org_search',
-      endpoint: DEFAULT_SEARCH_LOG_ENDPOINT
+      surface: 'org_search'
     })
     expect(ok1).toBe(true)
-    expect(window.fetch).toHaveBeenCalledTimes(1)
-    expect(window.fetch).toHaveBeenCalledWith(
-      DEFAULT_SEARCH_LOG_ENDPOINT,
-      expect.objectContaining({
-        method: 'POST',
-        mode: 'cors',
-        credentials: 'omit',
-        keepalive: true,
-        body: JSON.stringify({
-          keyword: '新品未测评',
-          resultCount: 0,
-          surface: 'org_search'
-        })
-      })
-    )
+    expect(window.fetch).not.toHaveBeenCalled()
     expect(window.LA.track).toHaveBeenCalledTimes(1)
     expect(window.LA.track).toHaveBeenCalledWith('site_search', {
       keyword: '新品未测评',
@@ -90,27 +76,52 @@ describe('searchTracking (.org)', () => {
     const ok2 = trackSiteSearch({
       keyword: '新品未测评',
       resultCount: 0,
-      surface: 'org_search',
-      endpoint: DEFAULT_SEARCH_LOG_ENDPOINT
+      surface: 'org_search'
     })
     expect(ok2).toBe(false)
-    expect(window.fetch).toHaveBeenCalledTimes(1)
     expect(window.LA.track).toHaveBeenCalledTimes(1)
   })
 
+  test('sends remote CORS beacon when explicit endpoint is provided', () => {
+    const customEndpoint = 'https://example.invalid/api/search-log'
+    const ok = trackSiteSearch({
+      keyword: '  测试词  ',
+      resultCount: 1,
+      surface: 'org_suggest',
+      endpoint: customEndpoint
+    })
+    expect(ok).toBe(true)
+    expect(window.fetch).toHaveBeenCalledTimes(1)
+    expect(window.fetch).toHaveBeenCalledWith(
+      customEndpoint,
+      expect.objectContaining({
+        method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        keepalive: true,
+        body: JSON.stringify({
+          keyword: '测试词',
+          resultCount: 1,
+          surface: 'org_suggest'
+        })
+      })
+    )
+  })
+
   test('does not fire when document is hidden or keyword is invalid', () => {
+    const customEndpoint = 'https://example.invalid/api/search-log'
     Object.defineProperty(document, 'visibilityState', {
       configurable: true,
       value: 'hidden'
     })
-    expect(trackSiteSearch({ keyword: '狂飙巨星', resultCount: 2, endpoint: DEFAULT_SEARCH_LOG_ENDPOINT })).toBe(false)
+    expect(trackSiteSearch({ keyword: '狂飙巨星', resultCount: 2, endpoint: customEndpoint })).toBe(false)
     expect(window.fetch).not.toHaveBeenCalled()
 
     Object.defineProperty(document, 'visibilityState', {
       configurable: true,
       value: 'visible'
     })
-    expect(trackSiteSearch({ keyword: 'a', resultCount: 0, endpoint: DEFAULT_SEARCH_LOG_ENDPOINT })).toBe(false)
+    expect(trackSiteSearch({ keyword: 'a', resultCount: 0, endpoint: customEndpoint })).toBe(false)
     expect(window.fetch).not.toHaveBeenCalled()
   })
 })
